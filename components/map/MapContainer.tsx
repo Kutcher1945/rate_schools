@@ -32,7 +32,6 @@ interface MapContainerProps {
 export default function MapContainer({
   districtPolygons,
   schools,
-  selectedSchool,
   onSchoolSelect,
   schoolsWithRatings,
 }: MapContainerProps = {}) {

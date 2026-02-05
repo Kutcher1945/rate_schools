@@ -54,7 +54,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 import { adminApiService } from "@/services/admin-api.service";
 import { Role } from "@/types/school-rating-api";
-import { RoleManagementGuard } from "@/components/auth/permission-guard";
 import { useAuth } from "@/contexts/auth-context";
 import { CreateRoleForm } from "./create-role-form";
 import { EditRoleForm } from "./edit-role-form";

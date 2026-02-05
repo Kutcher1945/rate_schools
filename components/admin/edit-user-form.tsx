@@ -84,7 +84,7 @@ export function EditUserForm({ user, roles, onSuccess }: EditUserFormProps) {
         updateData.school = formData.school;
       }
 
-      const updatedUser = await adminApiService.updateUser(user.id, updateData);
+      await adminApiService.updateUser(user.id, updateData);
       toast.success("Пользователь обновлен", {
         description: `Данные пользователя ${formData.first_name} ${formData.last_name} успешно обновлены`,
       });

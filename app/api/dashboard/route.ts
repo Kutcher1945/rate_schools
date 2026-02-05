@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 const API_URL = process.env.DATAPOLIS_API_URL;
 
+// Конфигурация для динамического рендеринга API роута
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
   try {
     const authHeader = request.headers.get("authorization");

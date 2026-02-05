@@ -74,7 +74,7 @@ export function EditRoleForm({ role, onSuccess }: EditRoleFormProps) {
     setIsLoading(true);
 
     try {
-      const updatedRole = await adminApiService.updateRole(role.id, {
+      await adminApiService.updateRole(role.id, {
         name: data.name.trim(),
         can_input_data: data.can_input_data,
         can_view_reports: data.can_view_reports,
