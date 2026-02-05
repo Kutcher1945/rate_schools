@@ -2,6 +2,11 @@ stages:
   - containerize
   - deploy-k8s
 
+variables:
+  DOCKER_BUILD_ARGS: >
+    --build-arg NEXT_PUBLIC_AUTH_API_URL=$NEXT_PUBLIC_AUTH_API_URL
+    --build-arg NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+
 include:
   - project: 'opendata/devops/templates'
     file: 'build/containerize.yaml'

@@ -1,56 +1,48 @@
-# Многоэтапная сборка для Next.js приложения
-# Этап 1: Сборка приложения
+# ===== Stage 1: build =====
 FROM node:18-alpine AS builder
 
-# Устанавливаем рабочую директорию
 WORKDIR /app
 
-# Копируем файлы зависимостей
 COPY package.json package-lock.json ./
+RUN npm ci
 
-# Устанавливаем зависимости
-RUN npm ci --only=production=false
-
-# Копируем исходный код
 COPY . .
 
-# Устанавливаем NODE_ENV для production build
+# Build-time env (важно для Next, чтобы NEXT_PUBLIC_* попали в сборку)
+ARG NEXT_PUBLIC_AUTH_API_URL
+ARG NEXT_PUBLIC_API_BASE_URL
+
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_BASE_PATH=/module-school-ranking
+ENV NEXT_PUBLIC_AUTH_API_URL=$NEXT_PUBLIC_AUTH_API_URL
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 
-# Собираем приложение для продакшена
 RUN npm run build
 
-# Этап 2: Продакшен сервер с Next.js
+
+# ===== Stage 2: production =====
 FROM node:18-alpine AS production
 
 WORKDIR /app
 
-# Копируем package.json для установки production зависимостей
 COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 
-# Устанавливаем только production зависимости
-RUN npm ci --only=production
-
-# Копируем собранное приложение
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.ts ./next.config.ts
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma 2>/dev/null || true
-
-# Копируем другие необходимые файлы
-COPY --from=builder /app/middleware.ts ./middleware.ts 2>/dev/null || true
-COPY --from=builder /app/i18n-config.ts ./i18n-config.ts 2>/dev/null || true
-
-# Открываем порт 3000 для Next.js сервера
-EXPOSE 3000
+# runtime env (для server-side кода)
+ARG NEXT_PUBLIC_AUTH_API_URL
+ARG NEXT_PUBLIC_API_BASE_URL
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_BASE_PATH=/module-school-ranking
+ENV NEXT_PUBLIC_AUTH_API_URL=$NEXT_PUBLIC_AUTH_API_URL
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 
-# Запускаем Next.js сервер
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+# next.config.ts не обязателен на рантайме, но пусть будет
+COPY --from=builder /app/next.config.ts ./next.config.ts
+
+EXPOSE 3000
 CMD ["npm", "start"]
-
-
