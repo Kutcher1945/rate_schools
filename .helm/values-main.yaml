@@ -12,6 +12,7 @@ env:
 
 imagePullSecrets:
   - name: regcred
+
 nameOverride: ""
 fullnameOverride: ""
 
@@ -21,32 +22,31 @@ serviceAccount:
   name: ""
 
 podAnnotations: {}
-
 podSecurityContext: {}
-
 securityContext: {}
 
 service:
   type: ClusterIP
-  port: 80
+  port: 80   # Ingress обращается сюда
 
 ingress:
   enabled: true
+  className: nginx
   annotations:
     kubernetes.io/ingress.class: nginx
-#    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    # ❌ rewrite-target УБРАН — он ломает Next с basePath
+
   hosts:
     - host: opendata.smartalmaty.kz
       paths:
-        - path: /module-school-ranking(|$)(.*)
-          pathType: ImplementationSpecific
-  # tls:
-  #  - secretName: smartalmaty-wildcard-0
-  #    hosts:
-  #      - gis.smartalmaty.kz
+        - path: /module-school-ranking
+          pathType: Prefix
 
+# tls:
+#  - secretName: smartalmaty-wildcard-0
+#    hosts:
+#      - opendata.smartalmaty.kz
 
 resources:
   requests:
@@ -63,7 +63,6 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
 
 nodeSelector: {}
-
 tolerations: []
 affinity: {}
 

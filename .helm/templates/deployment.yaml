@@ -33,20 +33,26 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          # ВАЖНО: Next внутри контейнера слушает 3000
           ports:
             - name: http
-              containerPort: {{ .Values.service.port }}
+              containerPort: 3000
               protocol: TCP
+
+          # ВАЖНО: у проекта basePath = /module-school-ranking
           livenessProbe:
             httpGet:
-              path: /
+              path: /module-school-ranking/
               port: http
           readinessProbe:
             httpGet:
-              path: /
+              path: /module-school-ranking/
               port: http
+
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
