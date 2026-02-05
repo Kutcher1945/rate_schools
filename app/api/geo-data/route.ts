@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 
+// Конфигурация для динамического рендеринга API роута
+export const dynamic = "force-dynamic";
+
 // Простая функция для проверки токена
 function validateToken(authHeader: string | null): boolean {
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
