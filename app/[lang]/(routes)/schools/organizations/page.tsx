@@ -73,78 +73,6 @@ function OrganizationsPage() {
     { id: "auezovsky", name: "Ауэзовский район" },
   ];
 
-  // Простая функция для загрузки организаций без мемоизации
-  const fetchOrganizations = useCallback(async () => {
-    if (!permissions) return; // Не загружаем данные пока нет permissions
-
-    try {
-      setIsLoadingOrgs(true);
-
-      // Загружаем ВСЕ школы без серверной фильтрации
-      const schools = await IntegratedSchoolsService.getSchools();
-
-      // Преобразуем School[] в формат для фильтрации
-      const schoolsForFiltering = schools.map((school) => ({
-        school_id: parseInt(school.id),
-        ...school,
-      }));
-
-      // Применяем фильтрацию по правам доступа на клиенте
-      let filteredSchoolsWithId = schoolsForFiltering;
-
-      if (permissions && !permissions.canManageAllSchools()) {
-        // Организация образования видит только свои школы
-        filteredSchoolsWithId = schoolsForFiltering.filter((item) => {
-          const schoolId = item.school_id;
-          return schoolId ? schoolId === user?.school : false;
-        });
-      }
-
-      // Преобразуем обратно в School[]
-      const filteredSchools = filteredSchoolsWithId.map(
-        ({
-          school_id: _,
-          ...school
-        }: {
-          school_id: number;
-          [key: string]: unknown;
-        }) => school
-      ) as unknown as SchoolType[];
-
-      // Конвертируем в формат OrganizationData
-      const organizationsData: OrganizationData[] = filteredSchools.map(
-        (school: SchoolType) => ({
-          id: school.id,
-          nameRu: school.nameRu,
-          nameKz: school.nameKz,
-          address: school.address,
-          phone: school.phone,
-          director: school.director,
-          foundedYear: school.foundedYear,
-          commissionedYear: school.commissionedYear,
-          capacity: school.capacity,
-          currentStudents: school.currentStudents,
-          organizationType: school.organizationType,
-          currentRating: school.currentRating,
-          q1Rating: school.q1Rating,
-          q2Rating: school.q2Rating,
-          q3Rating: school.q3Rating,
-          yearlyRating: school.yearlyRating,
-          district: school.district.nameRu,
-          ratingZone: school.ratingZone,
-          coordinates: school.coordinates,
-        })
-      );
-
-      setOrganizations(organizationsData);
-      setTotalCount(organizationsData.length);
-      hasLoadedData.current = true;
-    } catch (error) {
-      console.error("Error fetching organizations:", error);
-    } finally {
-      setIsLoadingOrgs(false);
-    }
-  }, [permissions, user?.school]);
 
   useEffect(() => {
     setCurrentPage(1); // Сбрасываем страницу при изменении поиска или района
@@ -201,12 +129,16 @@ function OrganizationsPage() {
         // Преобразуем обратно в School[]
         const filteredSchools = filteredSchoolsWithId.map(
           ({
-            school_id: _,
+            school_id,
             ...school
           }: {
             school_id: number;
             [key: string]: unknown;
-          }) => school
+          }) => {
+            // Игнорируем school_id при деструктуризации
+            void school_id;
+            return school;
+          }
         ) as unknown as SchoolType[];
 
         // Конвертируем в формат OrganizationData

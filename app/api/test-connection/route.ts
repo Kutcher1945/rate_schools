@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// Конфигурация для динамического рендеринга API роута
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
   try {
     const API_BASE_URL =
