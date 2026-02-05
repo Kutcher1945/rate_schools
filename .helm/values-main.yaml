@@ -7,8 +7,8 @@ image:
 
 env:
   open:
-    - name: "test"
-      value: "test"
+    - name: NEXT_PUBLIC_BASE_PATH
+      value: "/module-school-ranking"
 
 imagePullSecrets:
   - name: regcred
@@ -22,31 +22,26 @@ serviceAccount:
   name: ""
 
 podAnnotations: {}
+
 podSecurityContext: {}
 securityContext: {}
 
 service:
   type: ClusterIP
-  port: 80   # Ingress обращается сюда
+  port: 80
 
 ingress:
   enabled: true
-  className: nginx
   annotations:
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-    # ❌ rewrite-target УБРАН — он ломает Next с basePath
-
+    # ВАЖНО: rewrite-target НЕ НУЖЕН (и обычно ломает Next export)
+    # nginx.ingress.kubernetes.io/rewrite-target: /$2
   hosts:
     - host: opendata.smartalmaty.kz
       paths:
         - path: /module-school-ranking
-          pathType: Prefix
-
-# tls:
-#  - secretName: smartalmaty-wildcard-0
-#    hosts:
-#      - opendata.smartalmaty.kz
+          pathType: ImplementationSpecific
 
 resources:
   requests:

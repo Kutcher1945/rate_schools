@@ -1,48 +1,28 @@
-# ===== Stage 1: build =====
+# --------- STAGE 1: BUILD ----------
 FROM node:18-alpine AS builder
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --only=production=false
 
 COPY . .
 
-# Build-time env (важно для Next, чтобы NEXT_PUBLIC_* попали в сборку)
-ARG NEXT_PUBLIC_AUTH_API_URL
-ARG NEXT_PUBLIC_API_BASE_URL
-
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_PUBLIC_BASE_PATH=/module-school-ranking
-ENV NEXT_PUBLIC_AUTH_API_URL=$NEXT_PUBLIC_AUTH_API_URL
-ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 
+# Важно: Next соберёт папку /app/out (static export)
 RUN npm run build
 
+# --------- STAGE 2: PRODUCTION (NGINX) ----------
+FROM nginx:alpine AS production
 
-# ===== Stage 2: production =====
-FROM node:18-alpine AS production
+# Кладём статику строго в подпапку модуля
+COPY --from=builder /app/out /usr/share/nginx/html/module-school-ranking
 
-WORKDIR /app
+# Кастомный nginx для SPA в подпапке
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+EXPOSE 80
 
-# runtime env (для server-side кода)
-ARG NEXT_PUBLIC_AUTH_API_URL
-ARG NEXT_PUBLIC_API_BASE_URL
-
-ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_PUBLIC_BASE_PATH=/module-school-ranking
-ENV NEXT_PUBLIC_AUTH_API_URL=$NEXT_PUBLIC_AUTH_API_URL
-ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
-
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-# next.config.ts не обязателен на рантайме, но пусть будет
-COPY --from=builder /app/next.config.ts ./next.config.ts
-
-EXPOSE 3000
-CMD ["npm", "start"]
+CMD ["nginx", "-g", "daemon off;"]
