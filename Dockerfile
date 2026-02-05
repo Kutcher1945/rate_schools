@@ -17,7 +17,7 @@ COPY . .
 # Устанавливаем NODE_ENV для production build
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_PUBLIC_BASE_PATH=/sport-module
+ENV NEXT_PUBLIC_BASE_PATH=/module-school-ranking
 
 # Собираем приложение для продакшена
 RUN npm run build
@@ -26,7 +26,7 @@ RUN npm run build
 FROM nginx:alpine AS production
 
 # Копируем собранное приложение из этапа сборки
-COPY --from=builder /app/out /usr/share/nginx/html/sport-module
+COPY --from=builder /app/out /usr/share/nginx/html/module-school-ranking
 
 # Устанавливаем правильные права доступа
 RUN chmod -R 755 /usr/share/nginx/html/
