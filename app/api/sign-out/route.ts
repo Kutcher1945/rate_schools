@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authService } from "@/services/auth.service";
 
+// Конфигурация для динамического рендеринга API роута
+export const dynamic = "force-dynamic";
+
 export async function POST(request: NextRequest) {
   try {
     // Получаем токен из заголовка
