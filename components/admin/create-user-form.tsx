@@ -105,7 +105,7 @@ export function CreateUserForm({ roles, onSuccess }: CreateUserFormProps) {
         userData.school = values.school;
       }
 
-      await adminApiService.createUser(userData);
+      const newUser = await adminApiService.createUser(userData);
       toast.success("Пользователь создан", {
         description: `Пользователь ${values.first_name} ${values.last_name} успешно создан`,
       });

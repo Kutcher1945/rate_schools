@@ -34,23 +34,21 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
-          # ===== КЛЮЧЕВАЯ ПРАВКА =====
-          # Теперь внутри контейнера работает nginx на 80
+          # nginx внутри контейнера слушает 80
           ports:
             - name: http
-              containerPort: {{ .Values.service.port }}   # = 80
+              containerPort: {{ .Values.service.port }}   # обычно 80
               protocol: TCP
 
-          # ===== КЛЮЧЕВАЯ ПРАВКА =====
-          # Для nginx пробы должны идти в корень /
+          # пробы должны проверять basePath модуля
           livenessProbe:
             httpGet:
-              path: /
+              path: /module-school-ranking/
               port: http
 
           readinessProbe:
             httpGet:
-              path: /
+              path: /module-school-ranking/
               port: http
 
           resources:

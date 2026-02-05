@@ -1,28 +1,23 @@
-# --------- STAGE 1: BUILD ----------
+# ========== BUILD ==========
 FROM node:18-alpine AS builder
-
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --only=production=false
+RUN npm ci
 
 COPY . .
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_PUBLIC_BASE_PATH=/module-school-ranking
 
-# Важно: Next соберёт папку /app/out (static export)
 RUN npm run build
 
-# --------- STAGE 2: PRODUCTION (NGINX) ----------
-FROM nginx:alpine AS production
+# ========== PRODUCTION ==========
+FROM nginx:alpine
 
-# Кладём статику строго в подпапку модуля
 COPY --from=builder /app/out /usr/share/nginx/html/module-school-ranking
-
-# Кастомный nginx для SPA в подпапке
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
-
 CMD ["nginx", "-g", "daemon off;"]

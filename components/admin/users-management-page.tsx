@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import {
   Plus,
   Search,
@@ -70,7 +70,7 @@ export default function UsersManagementPage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   // Загрузка данных
-  const loadUsers = useCallback(async () => {
+  const loadUsers = async () => {
     setIsLoading(true);
     try {
       const users = await adminApiService.getUsers({
@@ -84,9 +84,9 @@ export default function UsersManagementPage() {
       });
     }
     setIsLoading(false);
-  }, [searchTerm]);
+  };
 
-  const loadRoles = useCallback(async () => {
+  const loadRoles = async () => {
     try {
       const roles = await adminApiService.getRoles();
       setRoles(roles);
@@ -96,14 +96,14 @@ export default function UsersManagementPage() {
           error instanceof Error ? error.message : "Неизвестная ошибка",
       });
     }
-  }, []);
+  };
 
   useEffect(() => {
     if (isAdmin) {
       loadUsers();
       loadRoles();
     }
-  }, [isAdmin, searchTerm, loadUsers, loadRoles]);
+  }, [isAdmin, searchTerm]); // loadUsers и loadRoles не добавляем в зависимости, так как они стабильны
 
   // Обработчики действий
   const handleDeleteUser = async (userId: number) => {

@@ -61,7 +61,7 @@ export function CreateRoleForm({ onSuccess }: CreateRoleFormProps) {
     setIsLoading(true);
 
     try {
-      await adminApiService.createRole({
+      const newRole = await adminApiService.createRole({
         name: data.name.trim(),
         can_input_data: data.can_input_data,
         can_view_reports: data.can_view_reports,
