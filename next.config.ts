@@ -1,17 +1,12 @@
 import type { NextConfig } from "next";
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "/module-school-ranking";
-
 const nextConfig: NextConfig = {
-  output: "export",
-
-  basePath: BASE,
-  assetPrefix: BASE,
-  trailingSlash: true,
-
   images: {
-    unoptimized: true,
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    // imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
+  /* config options here */
 };
 
 export default nextConfig;
