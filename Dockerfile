@@ -19,7 +19,7 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_BASE_PATH=/module-school-ranking
 
-# Собираем приложение для продакшена
+# Собираем приложение для продакшена (статический экспорт)
 RUN npm run build
 
 # Этап 2: Продакшен сервер
