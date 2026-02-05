@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 
-// Конфигурация для статического рендеринга API роута
-export const dynamic = "force-static";
+// Конфигурация для динамического рендеринга API роута
+export const dynamic = "force-dynamic";
 
 // Простая функция для проверки токена
 function validateToken(authHeader: string | null): boolean {

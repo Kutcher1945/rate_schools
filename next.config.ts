@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Для продакшена включаем статический экспорт
+  // Используем обычный Next.js сервер (не статический экспорт)
+  // так как у нас есть динамические API роуты и внешние запросы
   ...(process.env.NODE_ENV === 'production' && {
-    output: 'export',
     basePath: '/module-school-ranking',
     assetPrefix: '/module-school-ranking',
     trailingSlash: true,
