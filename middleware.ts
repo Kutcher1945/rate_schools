@@ -5,10 +5,6 @@ import { i18n } from "./i18n-config";
 import { match as matchLocale } from "@formatjs/intl-localematcher";
 import Negotiator from "negotiator";
 
-// В проде у тебя basePath = /module-school-ranking
-// Берём из env, но даём дефолт (чтобы локально тоже работало).
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "/module-school-ranking";
-
 function getLocale(request: NextRequest): string {
   const negotiatorHeaders: Record<string, string> = {};
   request.headers.forEach((value, key) => (negotiatorHeaders[key] = value));
@@ -20,82 +16,57 @@ function getLocale(request: NextRequest): string {
   return matchLocale(languages, locales, i18n.defaultLocale);
 }
 
-function hasBasePath(pathname: string) {
-  return pathname === BASE_PATH || pathname.startsWith(`${BASE_PATH}/`);
-}
-
-function stripBasePath(pathname: string) {
-  if (!hasBasePath(pathname)) return pathname;
-  const rest = pathname.slice(BASE_PATH.length);
-  return rest === "" ? "/" : rest;
-}
-
-function withBasePath(pathname: string) {
-  // pathname должен начинаться с /
-  const p = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  return `${BASE_PATH}${p}`.replace(/\/{2,}/g, "/");
+function joinPath(...parts: string[]) {
+  return parts.join("/").replace(/\/{2,}/g, "/");
 }
 
 export function middleware(request: NextRequest) {
-  const originalPathname = request.nextUrl.pathname;
+  const url = request.nextUrl.clone();
 
-  // pathname внутри приложения (без basePath)
-  const pathname = stripBasePath(originalPathname);
+  // ВАЖНО: Next сам хранит basePath здесь (если он включён в next.config)
+  const basePath = url.basePath || ""; // например "/module-school-ranking"
+  const fullPath = url.pathname;       // например "/module-school-ranking" или "/module-school-ranking/dashboard"
 
-  // --- Пропускаем статику/внутренности Next ---
+  // appPath = путь ВНУТРИ приложения (без basePath)
+  const appPath =
+      basePath && fullPath.startsWith(basePath)
+          ? fullPath.slice(basePath.length) || "/"
+          : fullPath;
+
+  // --- пропускаем статику/внутренности ---
   const PUBLIC_FILE = /\.(?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|json|mp4|mp3)$/i;
 
   if (
-      pathname.startsWith("/_next") ||
-      pathname.startsWith("/api") ||
-      pathname.startsWith("/favicon") ||
-      pathname.startsWith("/static") ||
-      pathname.startsWith("/assets") ||
-      pathname.startsWith("/images") ||
-      PUBLIC_FILE.test(pathname)
+      appPath.startsWith("/_next") ||
+      appPath.startsWith("/api") ||
+      appPath.startsWith("/favicon") ||
+      appPath.startsWith("/static") ||
+      appPath.startsWith("/assets") ||
+      appPath.startsWith("/images") ||
+      PUBLIC_FILE.test(appPath)
   ) {
     return NextResponse.next();
   }
 
-  // Есть ли локаль в пути (/ru, /kz, и т.п.)
+  const locale = getLocale(request);
+
   const pathnameHasLocale = i18n.locales.some(
-      (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
+      (l) => appPath === `/${l}` || appPath.startsWith(`/${l}/`)
   );
 
-  // Защищённые роуты (проверяем по пути без локали/без basePath — достаточно includes)
-  const protectedPaths = [
-    "/admin",
-    "/map",
-    "/dashboard",
-    "/schools",
-    "/analytics",
-    "/deficit",
-    "/profile",
-  ];
-  const isProtectedRoute = protectedPaths.some((p) => pathname.includes(p));
-
-  // --- 1) Корень модуля: /module-school-ranking или /module-school-ranking/ ---
-  // Делаем REWRITE на /{locale}/dashboard, но URL в браузере оставляем корневой.
-  if (pathname === "/") {
-    const locale = getLocale(request);
-    const url = request.nextUrl.clone();
-    url.pathname = withBasePath(`/${locale}/dashboard`);
+  // 1) Корень модуля:
+  // /module-school-ranking  или /module-school-ranking/
+  // -> REWRITE на /{locale}/dashboard (но URL в браузере останется корнем)
+  if (appPath === "/") {
+    url.pathname = joinPath(basePath, `/${locale}/dashboard`);
     return NextResponse.rewrite(url);
   }
 
-  // --- 2) Если локали нет — добавляем её, но НЕ ДУБЛИРУЕМ basePath ---
-  // Пример:
-  // /module-school-ranking/dashboard -> redirect -> /module-school-ranking/ru/dashboard
+  // 2) Если локали нет — редиректим, но аккуратно, без дубля basePath
+  // /module-school-ranking/dashboard -> /module-school-ranking/ru/dashboard
   if (!pathnameHasLocale) {
-    const locale = getLocale(request);
-    const url = request.nextUrl.clone();
-    url.pathname = withBasePath(`/${locale}${pathname}`);
+    url.pathname = joinPath(basePath, `/${locale}${appPath}`);
     return NextResponse.redirect(url);
-  }
-
-  // --- 3) Protected routes: ты писал что проверку куков убираешь и всё решает клиент ---
-  if (isProtectedRoute) {
-    return NextResponse.next();
   }
 
   return NextResponse.next();
@@ -103,7 +74,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Исключаем внутренности Next и статику
     "/((?!api|_next/static|_next/image|_next/webpack-hmr|favicon.ico|.*\\.(?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|json|mp4|mp3)).*)",
   ],
 };
