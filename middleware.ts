@@ -33,14 +33,23 @@ export function middleware(request: NextRequest) {
 
   const BASE = "/module-school-ranking";
 
+  // Проверяем, начинается ли путь с BASE
+  if (!pathname.startsWith(BASE)) {
+    return NextResponse.next();
+  }
+
+  // Убираем BASE из pathname для дальнейшей обработки
+  const pathWithoutBase = pathname.replace(BASE, "") || "/";
+
+  // Проверяем, есть ли локаль в пути
   const pathnameHasLocale = i18n.locales.some(
       (locale) =>
-          pathname.startsWith(`${BASE}/${locale}/`) ||
-          pathname === `${BASE}/${locale}`
+          pathWithoutBase.startsWith(`/${locale}/`) ||
+          pathWithoutBase === `/${locale}`
   );
 
-  // === КЕЙС 1: ОТКРЫВАЮТ РУТ МОДУЛЯ ===
-  if (pathname === BASE || pathname === `${BASE}/`) {
+  // === КЕЙС 1: ОТКРЫВАЮТ РУТ МОДУЛЯ (корневой путь) ===
+  if (pathWithoutBase === "/" || pathWithoutBase === "") {
     const locale = getLocale(request);
     const url = request.nextUrl.clone();
     // Редиректим на sign-in, так как авторизация проверяется на клиенте
@@ -50,13 +59,19 @@ export function middleware(request: NextRequest) {
   }
 
   // === КЕЙС 2: НЕТ ЛОКАЛИ В ПУТИ → добавляем ===
-  if (!pathnameHasLocale && pathname.startsWith(BASE)) {
+  if (!pathnameHasLocale) {
     const locale = getLocale(request);
-    const newUrl = new URL(
-        `${BASE}/${locale}${pathname.replace(BASE, "")}`,
-        request.url
-    );
-    return NextResponse.redirect(newUrl);
+    // Убеждаемся, что путь начинается с /
+    const cleanPath = pathWithoutBase.startsWith("/") 
+      ? pathWithoutBase 
+      : `/${pathWithoutBase}`;
+    
+    // Формируем новый URL с локалью
+    const newPath = `${BASE}/${locale}${cleanPath}`;
+    const url = request.nextUrl.clone();
+    url.pathname = newPath;
+    // Используем redirect для изменения URL в браузере
+    return NextResponse.redirect(url);
   }
 
   return NextResponse.next();
@@ -65,8 +80,5 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/module-school-ranking/:path*",
-    "/map/:path*",
-    "/dashboard/:path*",
-    "/schools/:path*",
   ],
 };

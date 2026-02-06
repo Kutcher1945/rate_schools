@@ -299,7 +299,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Защита маршрутов на клиенте
   useEffect(() => {
-    if (!isLoading) {
+    if (!isLoading && typeof window !== "undefined") {
+      const pathname = window.location.pathname;
+      
+      // Игнорируем страницу sign-in
+      if (pathname.includes("/sign-in")) {
+        return;
+      }
+
       const protectedPaths = [
         "/admin",
         "/map",
@@ -309,11 +316,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         "/deficit",
         "/profile",
       ];
-      const isProtectedRoute = protectedPaths.some(
-        (path) =>
-          typeof window !== "undefined" &&
-          window.location.pathname.includes(path)
-      );
+      
+      // Проверяем, является ли текущий путь защищенным
+      // Используем более точную проверку - путь должен начинаться с /{lang}/{protectedPath}
+      const pathSegments = pathname.split("/").filter(Boolean);
+      const basePath = getBasePath();
+      const pathWithoutBase = basePath ? pathname.replace(basePath, "") : pathname;
+      const segments = pathWithoutBase.split("/").filter(Boolean);
+      
+      // Первый сегмент должен быть локалью, второй - защищенным путем
+      const isProtectedRoute = segments.length >= 2 && 
+        protectedPaths.some(path => {
+          const pathWithoutSlash = path.replace("/", "");
+          return segments[1] === pathWithoutSlash || segments[1]?.startsWith(pathWithoutSlash);
+        });
 
       const authenticated = !!accessToken && !!userProfile;
 
@@ -321,10 +337,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.log(
           "🚫 Access denied to protected route, redirecting to sign-in"
         );
-        const currentLang =
-          typeof window !== "undefined"
-            ? getLocaleFromPath(window.location.pathname)
-            : "ru";
+        const currentLang = getLocaleFromPath(pathname);
         router.push(buildPath(`/${currentLang}/sign-in`));
       }
     }
