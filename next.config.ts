@@ -4,22 +4,21 @@ const basePath = "/module-school-ranking";
 const isProd = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+    output: "standalone",
 
-  ...(isProd
-      ? {
-        basePath,
-        assetPrefix: basePath,
-      }
-      : {}),
+    ...(isProd
+        ? {
+            basePath, // оставляем
+            // ❌ УБИРАЕМ assetPrefix — он ломает маршрутизацию в iframe
+        }
+        : {}),
 
-  images: {
-    unoptimized: isProd,
-    formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-  },
+    images: {
+        unoptimized: isProd,
+        formats: ["image/avif", "image/webp"],
+    },
 
-  poweredByHeader: false,
+    poweredByHeader: false,
 };
 
 export default nextConfig;

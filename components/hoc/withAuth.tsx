@@ -1,26 +1,37 @@
 "use client";
 
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/contexts/auth-context";
-import { ComponentType, useEffect } from "react";
-import { LoadingSpinner } from "@/components/loading-spinner";
+import { useAuth } from '@/contexts/auth-context';
+type WithAuthOptions = {
+  redirectTo?: string;
+};
 
-export function withAuth<P extends object>(Component: ComponentType<P>) {
-  return function WithAuthComponent(props: P) {
-    const { isAuthenticated, isLoading } = useAuth();
+export function withAuth<P extends object>(
+    WrappedComponent: React.ComponentType<P>,
+    options: WithAuthOptions = {}
+) {
+  const { redirectTo = "/module-school-ranking/ru/sign-in" } = options;
+
+  const ComponentWithAuth: React.FC<P> = (props) => {
+    const { isAuthenticated, loading } = useAuth();
     const router = useRouter();
-    const redirectPath = "/sign-in";
 
     useEffect(() => {
-      if (!isLoading && !isAuthenticated) {
-        router.push(redirectPath);
+      if (!loading && !isAuthenticated) {
+        router.replace(redirectTo);
       }
-    }, [isLoading, isAuthenticated, router]);
+    }, [loading, isAuthenticated, router]);
 
-    if (isLoading) {
-      return <LoadingSpinner />;
-    }
+    if (loading) return <div>Loading...</div>;
+    if (!isAuthenticated) return null; // чтобы не мигало содержимое
 
-    return isAuthenticated ? <Component {...props} /> : null;
+    return <WrappedComponent {...props} />;
   };
+
+  ComponentWithAuth.displayName = `withAuth(${
+      WrappedComponent.displayName || WrappedComponent.name || "Component"
+  })`;
+
+  return ComponentWithAuth;
 }

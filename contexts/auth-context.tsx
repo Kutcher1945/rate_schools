@@ -111,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setAccessToken(null);
       setUserProfile(null);
-      router.push("/sign-in");
+      router.push("/module-school-ranking/ru/sign-in");
     }
   }, [accessToken, router, setAccessToken]);
 
@@ -264,7 +264,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             window.location.pathname.includes("/map");
 
           if (isProtectedRoute) {
-            router.push("/sign-in");
+            router.push("/module-school-ranking/ru/sign-in");
           }
         }
       }
