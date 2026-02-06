@@ -33,18 +33,22 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+
           ports:
             - name: http
-              containerPort: {{ .Values.service.port }}
+              containerPort: {{ .Values.service.targetPort | default 3000 }}
               protocol: TCP
+
           livenessProbe:
             httpGet:
-              path: /
+              path: {{ .Values.healthcheckPath | default "/module-school-ranking/" }}
               port: http
+
           readinessProbe:
             httpGet:
-              path: /
+              path: {{ .Values.healthcheckPath | default "/module-school-ranking/" }}
               port: http
+
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       {{- with .Values.nodeSelector }}

@@ -16,17 +16,19 @@ imagePullSecrets:
 service:
   type: ClusterIP
   port: 80
+  targetPort: 3000
+
+healthcheckPath: /module-school-ranking/
 
 ingress:
   enabled: true
   annotations:
-    kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
   hosts:
     - host: opendata.smartalmaty.kz
       paths:
         - path: /module-school-ranking
-          pathType: ImplementationSpecific
+          pathType: Prefix
 
 resources:
   requests:
