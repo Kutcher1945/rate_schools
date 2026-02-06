@@ -39,7 +39,7 @@ spec:
               containerPort: {{ .Values.service.targetPort | default 3000 }}
               protocol: TCP
 
-          llivenessProbe:
+          livenessProbe:
             tcpSocket:
               port: http
             initialDelaySeconds: 10
