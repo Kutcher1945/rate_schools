@@ -11,7 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { setAuthHeader } from "@/lib/axios";
 import { authService } from "@/services/auth.service";
-import { getLocaleFromPath, buildPath } from "@/lib/constants";
+import { getLocaleFromPath, buildPath, getBasePath } from "@/lib/constants";
 
 interface UserProfile {
   id: number;

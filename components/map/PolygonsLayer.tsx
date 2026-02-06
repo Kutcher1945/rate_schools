@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import mapboxgl from "mapbox-gl";
 import type { FilterSpecification } from "mapbox-gl";
 import { useMapContext } from "@/contexts/map-context";
@@ -156,94 +156,8 @@ export default function PolygonsLayer({
   const [, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load polygons data when component mounts or filters change
-  useEffect(() => {
-    // Если переданы districtPolygons, не загружаем из API
-    if (districtPolygons && districtPolygons.length > 0) {
-      console.log(
-        "🎯 Using provided district polygons:",
-        districtPolygons.length
-      );
-      return;
-    }
-
-    const loadPolygons = async () => {
-      console.log("🔄 Loading polygons with filters:", polygonFilters);
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const polygonData = await getAllPolygons();
-        setPolygons(polygonData);
-        console.log("✅ Polygons loaded successfully:", polygonData.length);
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Unknown error";
-        setError(errorMessage);
-        console.error("❌ Failed to load polygons:", errorMessage);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadPolygons();
-  }, [polygonFilters, setPolygons, districtPolygons]);
-
-  // Add/update polygons on the map when data changes
-  useEffect(() => {
-    if (!mapInstance || !showPolygons || activePolygons.length === 0) {
-      console.log("⏸️ Skipping polygon update:", {
-        mapInstance: !!mapInstance,
-        showPolygons,
-        polygonsCount: activePolygons.length,
-      });
-      return;
-    }
-
-    if (!mapInstance.loaded() || !mapInstance.isStyleLoaded()) {
-      console.log("⏸️ Map not ready yet, waiting...");
-      console.log("🔍 Map state:", {
-        loaded: mapInstance.loaded(),
-        styleLoaded: mapInstance.isStyleLoaded(),
-      });
-
-      // Multiple event handlers for different map ready states
-      const onLoad = () => {
-        console.log("🎉 Map load event triggered");
-        if (mapInstance.loaded() && mapInstance.isStyleLoaded()) {
-          updatePolygonsOnMap();
-        }
-      };
-
-      const onStyleLoad = () => {
-        console.log("🎉 Map style load event triggered");
-        if (mapInstance.loaded() && mapInstance.isStyleLoaded()) {
-          updatePolygonsOnMap();
-        }
-      };
-
-      mapInstance.once("load", onLoad);
-      mapInstance.once("styledata", onStyleLoad);
-
-      // Also set a delayed retry as fallback
-      const retryTimeout = setTimeout(() => {
-        console.log("⏰ Retry timeout triggered");
-        if (mapInstance.loaded() && mapInstance.isStyleLoaded()) {
-          updatePolygonsOnMap();
-        }
-      }, 1000); // Increased from 100ms to 1000ms
-
-      return () => {
-        mapInstance.off("load", onLoad);
-        mapInstance.off("styledata", onStyleLoad);
-        clearTimeout(retryTimeout);
-      };
-    }
-
-    updatePolygonsOnMap();
-  }, [mapInstance, activePolygons, showPolygons, activePolygonStyle]);
-
-  const updatePolygonsOnMap = () => {
+  // Define updatePolygonsOnMap function with useCallback
+  const updatePolygonsOnMap = useCallback(() => {
     const POLYGONS_SOURCE_ID = "polygons-source";
     const POLYGONS_FILL_LAYER_ID = "polygons-fill";
     const POLYGONS_STROKE_LAYER_ID = "polygons-stroke";
@@ -493,7 +407,94 @@ export default function PolygonsLayer({
     mapInstance.setFilter(POLYGONS_FILL_LAYER_ID, filterSpec);
     mapInstance.setFilter(POLYGONS_STROKE_LAYER_ID, filterSpec);
     console.log("🔍 Applied filter to layers:", filterSpec);
-  };
+  }, [mapInstance, activePolygons, polygonFilters, activePolygonStyle]);
+
+  // Load polygons data when component mounts or filters change
+  useEffect(() => {
+    // Если переданы districtPolygons, не загружаем из API
+    if (districtPolygons && districtPolygons.length > 0) {
+      console.log(
+        "🎯 Using provided district polygons:",
+        districtPolygons.length
+      );
+      return;
+    }
+
+    const loadPolygons = async () => {
+      console.log("🔄 Loading polygons with filters:", polygonFilters);
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const polygonData = await getAllPolygons();
+        setPolygons(polygonData);
+        console.log("✅ Polygons loaded successfully:", polygonData.length);
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Unknown error";
+        setError(errorMessage);
+        console.error("❌ Failed to load polygons:", errorMessage);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadPolygons();
+  }, [polygonFilters, setPolygons, districtPolygons]);
+
+  // Add/update polygons on the map when data changes
+  useEffect(() => {
+    if (!mapInstance || !showPolygons || activePolygons.length === 0) {
+      console.log("⏸️ Skipping polygon update:", {
+        mapInstance: !!mapInstance,
+        showPolygons,
+        polygonsCount: activePolygons.length,
+      });
+      return;
+    }
+
+    if (!mapInstance.loaded() || !mapInstance.isStyleLoaded()) {
+      console.log("⏸️ Map not ready yet, waiting...");
+      console.log("🔍 Map state:", {
+        loaded: mapInstance.loaded(),
+        styleLoaded: mapInstance.isStyleLoaded(),
+      });
+
+      // Multiple event handlers for different map ready states
+      const onLoad = () => {
+        console.log("🎉 Map load event triggered");
+        if (mapInstance.loaded() && mapInstance.isStyleLoaded()) {
+          updatePolygonsOnMap();
+        }
+      };
+
+      const onStyleLoad = () => {
+        console.log("🎉 Map style load event triggered");
+        if (mapInstance.loaded() && mapInstance.isStyleLoaded()) {
+          updatePolygonsOnMap();
+        }
+      };
+
+      mapInstance.once("load", onLoad);
+      mapInstance.once("styledata", onStyleLoad);
+
+      // Also set a delayed retry as fallback
+      const retryTimeout = setTimeout(() => {
+        console.log("⏰ Retry timeout triggered");
+        if (mapInstance.loaded() && mapInstance.isStyleLoaded()) {
+          updatePolygonsOnMap();
+        }
+      }, 1000); // Increased from 100ms to 1000ms
+
+      return () => {
+        mapInstance.off("load", onLoad);
+        mapInstance.off("styledata", onStyleLoad);
+        clearTimeout(retryTimeout);
+      };
+    }
+
+    updatePolygonsOnMap();
+  }, [mapInstance, activePolygons, showPolygons, activePolygonStyle, updatePolygonsOnMap]);
 
   // Handle polygon click events
   useEffect(() => {
