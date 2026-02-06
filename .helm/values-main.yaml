@@ -18,7 +18,7 @@ service:
   port: 80
   targetPort: 3000
 
-healthcheckPath: /module-school-ranking/
+healthcheckPath: /
 
 ingress:
   enabled: true
