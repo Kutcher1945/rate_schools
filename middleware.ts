@@ -82,9 +82,10 @@ export function middleware(request: NextRequest) {
 
   // Handle root redirect (adjusted for i18n)
   if (pathname === "/") {
-    const locale = getLocale(request);
-    // Перенаправляем на главную страницу с локалью
-    return NextResponse.redirect(new URL(`/${locale}`, request.url));
+    const locale = getLocale(request) || i18n.defaultLocale;
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/dashboard`;
+    return NextResponse.rewrite(url);
   }
 
   // Handle locale redirection first if needed
