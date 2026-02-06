@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../contexts/auth-context"; // оставляй свой путь
+import { buildPath } from "@/lib/constants";
 
 type WithAuthOptions = {
   redirectTo?: string;
@@ -20,7 +21,7 @@ export function withAuth<P extends object>(
     WrappedComponent: React.ComponentType<P>,
     options: WithAuthOptions = {}
 ) {
-  const { redirectTo = "/module-school-ranking/ru/sign-in" } = options;
+  const { redirectTo = buildPath("/ru/sign-in") } = options;
 
   const ComponentWithAuth: React.FC<P> = (props) => {
     // ❗️БЕЗ any — просто приводим к нашему безопасному типу

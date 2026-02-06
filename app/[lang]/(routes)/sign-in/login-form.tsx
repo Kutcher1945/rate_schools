@@ -2,6 +2,7 @@
 
 import { useState, useEffect, JSX } from "react";
 import { useRouter, useParams } from "next/navigation";
+import { buildPath } from "@/lib/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -52,7 +53,7 @@ export default function LoginForm({ dictionary }: LoginFormProps): JSX.Element {
   const router = useRouter();
   const params = useParams();
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { setAccessToken, setUserProfile } = useAuth();
+  const { setAccessToken, setUserProfile, isAuthenticated, isLoading: authLoading } = useAuth();
   const [attempts, setAttempts] = useState<number>(0);
   const MAX_ATTEMPTS = 125;
   const LOCKOUT_TIME = 15 * 60 * 1000; // 15 minutes
@@ -189,6 +190,14 @@ export default function LoginForm({ dictionary }: LoginFormProps): JSX.Element {
     }
   }, [form]);
 
+  // Редирект на dashboard, если пользователь уже авторизован
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      const lang = (params.lang as string) || "ru";
+      router.replace(buildPath(`/${lang}/dashboard`));
+    }
+  }, [isAuthenticated, authLoading, params.lang, router]);
+
   async function onSubmit(values: FormValues): Promise<void> {
     if (attempts >= MAX_ATTEMPTS) {
       const lastAttempt = Number(
@@ -244,7 +253,7 @@ export default function LoginForm({ dictionary }: LoginFormProps): JSX.Element {
         setTimeout(() => {
           // Получаем текущий язык из параметров URL
           const lang = (params.lang as string) || "ru"; // Используем язык из параметров, по умолчанию 'ru'
-          router.push(`/${lang}/dashboard`); // Перенаправляем на дашборд с языком
+          router.push(buildPath(`/${lang}/dashboard`)); // Перенаправляем на дашборд с языком
         }, 100);
       } else {
         throw new Error(result.error || signIn.errors.generic);

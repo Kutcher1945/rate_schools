@@ -43,8 +43,10 @@ export function middleware(request: NextRequest) {
   if (pathname === BASE || pathname === `${BASE}/`) {
     const locale = getLocale(request);
     const url = request.nextUrl.clone();
-    url.pathname = `${BASE}/${locale}/dashboard`;
-    return NextResponse.rewrite(url); // НЕ редирект — браузер остаётся на /module-school-ranking
+    // Редиректим на sign-in, так как авторизация проверяется на клиенте
+    // Если пользователь авторизован, он будет перенаправлен на dashboard
+    url.pathname = `${BASE}/${locale}/sign-in`;
+    return NextResponse.redirect(url);
   }
 
   // === КЕЙС 2: НЕТ ЛОКАЛИ В ПУТИ → добавляем ===

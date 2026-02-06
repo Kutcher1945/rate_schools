@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { setAuthHeader } from "@/lib/axios";
 import { authService } from "@/services/auth.service";
+import { getLocaleFromPath, buildPath } from "@/lib/constants";
 
 interface UserProfile {
   id: number;
@@ -111,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setAccessToken(null);
       setUserProfile(null);
-      router.push("/module-school-ranking/ru/sign-in");
+      router.push(buildPath("/ru/sign-in"));
     }
   }, [accessToken, router, setAccessToken]);
 
@@ -142,8 +143,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         window.location.pathname.includes("/sign-in");
 
       if (isProtectedRoute && !isSignInPage) {
-        const currentLang = window.location.pathname.split("/")[1] || "ru";
-        router.push(`/${currentLang}/sign-in`);
+        const currentLang = typeof window !== "undefined" 
+          ? getLocaleFromPath(window.location.pathname)
+          : "ru";
+        router.push(buildPath(`/${currentLang}/sign-in`));
       }
     } catch (error) {
       console.error("Error refreshing token:", error);
@@ -264,7 +267,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             window.location.pathname.includes("/map");
 
           if (isProtectedRoute) {
-            router.push("/module-school-ranking/ru/sign-in");
+            const currentLang = getLocaleFromPath(window.location.pathname);
+            router.push(buildPath(`/${currentLang}/sign-in`));
           }
         }
       }
@@ -319,9 +323,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
         const currentLang =
           typeof window !== "undefined"
-            ? window.location.pathname.split("/")[1] || "ru"
+            ? getLocaleFromPath(window.location.pathname)
             : "ru";
-        router.push(`/${currentLang}/sign-in`);
+        router.push(buildPath(`/${currentLang}/sign-in`));
       }
     }
   }, [accessToken, userProfile, isLoading, router]);

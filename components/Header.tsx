@@ -5,10 +5,11 @@ import Link from "next/link";
 import { BarChart3, MapPin, Trophy, School } from "lucide-react";
 import { Button } from "./ui/button";
 import { usePathname } from "next/navigation";
+import { getLocaleFromPath } from "@/lib/constants";
 
 export default function Header() {
   const pathname = usePathname();
-  const lang = pathname.split("/")[1] || "ru";
+  const lang = getLocaleFromPath(pathname);
   return (
     <header className="top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-[hsl(0_0%_100%_/_0.2)] shadow-sm">
       <div className="mx-auto px-4 py-4">

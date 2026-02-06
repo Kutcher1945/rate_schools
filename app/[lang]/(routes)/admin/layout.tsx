@@ -21,6 +21,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PermissionChecker } from "@/lib/role-permissions";
+import { getLocaleFromPath } from "@/lib/constants";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -32,8 +33,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname();
 
   // Извлекаем язык из пути
-  const pathSegments = pathname.split("/");
-  const lang = pathSegments[1] || "ru";
+  const lang = getLocaleFromPath(pathname);
 
   // Формируем меню в зависимости от разрешений
   const adminNavItems = [

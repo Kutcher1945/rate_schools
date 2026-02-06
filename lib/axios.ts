@@ -1,5 +1,6 @@
 import axios from "axios";
 import https from "https";
+import { getLocaleFromPath, buildPath } from "@/lib/constants";
 
 // Get API URL from environment variables with a fallback
 const apiUrl =
@@ -174,7 +175,10 @@ api.interceptors.response.use(
               document.querySelector("form") !== null;
 
             if (isProtectedRoute && !isEditMode) {
-              window.location.href = "/sign-in";
+              const currentLang = typeof window !== "undefined"
+                ? getLocaleFromPath(window.location.pathname)
+                : "ru";
+              window.location.href = buildPath(`/${currentLang}/sign-in`);
             }
           }
           return Promise.reject(error);
