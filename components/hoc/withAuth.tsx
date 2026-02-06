@@ -2,10 +2,18 @@
 
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "../../contexts/auth-context"; // поправь путь под свой проект
+import { useAuth } from "../../contexts/auth-context"; // оставляй свой путь
 
 type WithAuthOptions = {
   redirectTo?: string;
+};
+
+// Описываем минимальную форму того, что нам реально нужно из контекста
+type AuthLike = {
+  isAuthenticated?: boolean;
+  loading?: boolean;
+  isLoading?: boolean;
+  isAuthLoading?: boolean;
 };
 
 export function withAuth<P extends object>(
@@ -15,21 +23,23 @@ export function withAuth<P extends object>(
   const { redirectTo = "/module-school-ranking/ru/sign-in" } = options;
 
   const ComponentWithAuth: React.FC<P> = (props) => {
-    const auth = useAuth() as any; // чтобы не падать из-за отсутствующих полей
+    // ❗️БЕЗ any — просто приводим к нашему безопасному типу
+    const auth = useAuth() as AuthLike;
     const router = useRouter();
 
-    const isAuthenticated: boolean = !!auth?.isAuthenticated;
+    const isAuthenticated = !!auth?.isAuthenticated;
 
-    // поддержим разные варианты названий загрузки, если они есть
-    const loading: boolean =
-        !!auth?.loading || !!auth?.isLoading || !!auth?.isAuthLoading || false;
+    const loading =
+        !!auth?.loading ||
+        !!auth?.isLoading ||
+        !!auth?.isAuthLoading ||
+        false;
 
     useEffect(() => {
-      // если загрузки нет вообще в контексте — считаем что "не грузится"
       if (!loading && !isAuthenticated) {
         router.replace(redirectTo);
       }
-    }, [loading, isAuthenticated, router]);
+    }, [loading, isAuthenticated, router, redirectTo]);
 
     if (loading) return <div>Loading...</div>;
     if (!isAuthenticated) return null;
