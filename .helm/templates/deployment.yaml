@@ -39,15 +39,17 @@ spec:
               containerPort: {{ .Values.service.targetPort | default 3000 }}
               protocol: TCP
 
-          livenessProbe:
-            httpGet:
-              path: {{ .Values.healthcheckPath | default "/module-school-ranking/" }}
+          llivenessProbe:
+            tcpSocket:
               port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
 
           readinessProbe:
-            httpGet:
-              path: {{ .Values.healthcheckPath | default "/module-school-ranking/" }}
+            tcpSocket:
               port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
 
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
