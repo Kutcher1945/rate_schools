@@ -11,7 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { setAuthHeader } from "@/lib/axios";
 import { authService } from "@/services/auth.service";
-import { getLocaleFromPath, buildPath, getBasePath } from "@/lib/constants";
+import { getLocaleFromPath, getBasePath } from "@/lib/constants";
 
 interface UserProfile {
   id: number;
@@ -112,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setAccessToken(null);
       setUserProfile(null);
-      router.push(buildPath("/ru/sign-in"));
+      router.push("/ru/sign-in");
     }
   }, [accessToken, router, setAccessToken]);
 
@@ -146,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const currentLang = typeof window !== "undefined" 
           ? getLocaleFromPath(window.location.pathname)
           : "ru";
-        router.push(buildPath(`/${currentLang}/sign-in`));
+        router.push(`/${currentLang}/sign-in`);
       }
     } catch (error) {
       console.error("Error refreshing token:", error);
@@ -268,7 +268,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           if (isProtectedRoute) {
             const currentLang = getLocaleFromPath(window.location.pathname);
-            router.push(buildPath(`/${currentLang}/sign-in`));
+            router.push(`/${currentLang}/sign-in`);
           }
         }
       }
@@ -338,7 +338,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           "🚫 Access denied to protected route, redirecting to sign-in"
         );
         const currentLang = getLocaleFromPath(pathname);
-        router.push(buildPath(`/${currentLang}/sign-in`));
+        router.push(`/${currentLang}/sign-in`);
       }
     }
   }, [accessToken, userProfile, isLoading, router]);

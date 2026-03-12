@@ -19,6 +19,9 @@ function getLocale(request: NextRequest): string {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Next.js strips basePath before passing pathname to middleware.
+  // So pathname here is already without /module-school-ranking prefix.
+
   // === ВАЖНО: игнорируем статику ===
   const PUBLIC_FILE =
       /\.(?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|json|mp4|mp3)$/i;
@@ -31,46 +34,29 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const BASE = "/module-school-ranking";
-
-  // Проверяем, начинается ли путь с BASE
-  if (!pathname.startsWith(BASE)) {
-    return NextResponse.next();
-  }
-
-  // Убираем BASE из pathname для дальнейшей обработки
-  const pathWithoutBase = pathname.replace(BASE, "") || "/";
-
   // Проверяем, есть ли локаль в пути
   const pathnameHasLocale = i18n.locales.some(
       (locale) =>
-          pathWithoutBase.startsWith(`/${locale}/`) ||
-          pathWithoutBase === `/${locale}`
+          pathname.startsWith(`/${locale}/`) ||
+          pathname === `/${locale}`
   );
 
   // === КЕЙС 1: ОТКРЫВАЮТ РУТ МОДУЛЯ (корневой путь) ===
-  if (pathWithoutBase === "/" || pathWithoutBase === "") {
+  if (pathname === "/" || pathname === "") {
     const locale = getLocale(request);
     const url = request.nextUrl.clone();
     // Редиректим на sign-in, так как авторизация проверяется на клиенте
     // Если пользователь авторизован, он будет перенаправлен на dashboard
-    url.pathname = `${BASE}/${locale}/sign-in`;
+    url.pathname = `/${locale}/sign-in`;
     return NextResponse.redirect(url);
   }
 
   // === КЕЙС 2: НЕТ ЛОКАЛИ В ПУТИ → добавляем ===
   if (!pathnameHasLocale) {
     const locale = getLocale(request);
-    // Убеждаемся, что путь начинается с /
-    const cleanPath = pathWithoutBase.startsWith("/") 
-      ? pathWithoutBase 
-      : `/${pathWithoutBase}`;
-    
-    // Формируем новый URL с локалью
-    const newPath = `${BASE}/${locale}${cleanPath}`;
+    const cleanPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
     const url = request.nextUrl.clone();
-    url.pathname = newPath;
-    // Используем redirect для изменения URL в браузере
+    url.pathname = `/${locale}${cleanPath}`;
     return NextResponse.redirect(url);
   }
 
@@ -79,6 +65,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/module-school-ranking/:path*",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)",
   ],
 };

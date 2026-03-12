@@ -2,7 +2,6 @@
 
 import { useState, useEffect, JSX } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { buildPath } from "@/lib/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -194,7 +193,7 @@ export default function LoginForm({ dictionary }: LoginFormProps): JSX.Element {
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
       const lang = (params.lang as string) || "ru";
-      router.replace(buildPath(`/${lang}/dashboard`));
+      router.replace(`/${lang}/dashboard`);
     }
   }, [isAuthenticated, authLoading, params.lang, router]);
 
@@ -253,7 +252,7 @@ export default function LoginForm({ dictionary }: LoginFormProps): JSX.Element {
         setTimeout(() => {
           // Получаем текущий язык из параметров URL
           const lang = (params.lang as string) || "ru"; // Используем язык из параметров, по умолчанию 'ru'
-          router.push(buildPath(`/${lang}/dashboard`)); // Перенаправляем на дашборд с языком
+          router.push(`/${lang}/dashboard`); // Перенаправляем на дашборд с языком
         }, 100);
       } else {
         throw new Error(result.error || signIn.errors.generic);

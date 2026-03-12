@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useRouter, usePathname } from "next/navigation";
-import { getLocaleFromPath, buildPath } from "@/lib/constants";
+import { getLocaleFromPath } from "@/lib/constants";
 
 export interface ApiError {
   status?: number;
@@ -61,7 +61,7 @@ export function ErrorDisplay({
             <Button
               onClick={() => {
                 const lang = getLocaleFromPath(pathname);
-                router.push(buildPath(`/${lang}/sign-in`));
+                router.push(`/${lang}/sign-in`);
               }}
               className="w-full"
             >
@@ -80,7 +80,7 @@ export function ErrorDisplay({
             <Button
               onClick={() => {
                 const lang = getLocaleFromPath(pathname);
-                router.push(buildPath(`/${lang}/dashboard`));
+                router.push(`/${lang}/dashboard`);
               }}
               variant="outline"
               className="w-full"
